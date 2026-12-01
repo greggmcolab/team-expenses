@@ -17,7 +17,17 @@ FIELDS = ("date", "person", "category", "amount", "note")
 
 def make_handler(store):
     class Handler(BaseHTTPRequestHandler):
+        def _host_ok(self):
+            # Blocks DNS rebinding: only answer requests addressed to this machine.
+            port = self.server.server_port
+            if self.headers.get("Host") in (f"127.0.0.1:{port}", f"localhost:{port}"):
+                return True
+            self._json(403, {"error": "forbidden host"})
+            return False
+
         def do_GET(self):
+            if not self._host_ok():
+                return
             if self.path == "/":
                 self._send(200, "text/html; charset=utf-8", (STATIC / "index.html").read_bytes())
             elif self.path == "/api/expenses":
@@ -30,8 +40,13 @@ def make_handler(store):
                 self._json(404, {"error": "not found"})
 
         def do_POST(self):
+            if not self._host_ok():
+                return
             if self.path != "/api/expenses":
                 return self._json(404, {"error": "not found"})
+            # JSON only: a cross-site form post can't send this type without a CORS preflight, which we never approve.
+            if not self.headers.get("Content-Type", "").startswith("application/json"):
+                return self._json(415, {"error": "Content-Type must be application/json"})
             try:
                 length = int(self.headers.get("Content-Length", 0))
                 body = json.loads(self.rfile.read(length) or b"{}")

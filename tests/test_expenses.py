@@ -18,7 +18,7 @@ class ParseAmountTest(unittest.TestCase):
         self.assertEqual(parse_amount(" 0.01 "), 1)
 
     def test_invalid_amounts(self):
-        for bad in ("abc", "0", "-5", "1.234", "", "NaN", "Infinity"):
+        for bad in ("abc", "0", "-5", "1.234", "", "NaN", "Infinity", "1000000.01", "1e999999"):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 parse_amount(bad)
 
@@ -85,6 +85,18 @@ class ServerTest(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as caught:
             self.post({"date": "2026-12-01", "person": "Ana", "category": "food", "amount": "0"})
         self.assertEqual(caught.exception.code, 400)
+
+    def test_rejects_non_json_post(self):
+        request = urllib.request.Request(self.base + "/api/expenses", data=b"date=2026-12-01")
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            urllib.request.urlopen(request)
+        self.assertEqual(caught.exception.code, 415)
+
+    def test_rejects_foreign_host(self):
+        request = urllib.request.Request(self.base + "/api/expenses", headers={"Host": "evil.example"})
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            urllib.request.urlopen(request)
+        self.assertEqual(caught.exception.code, 403)
 
     def test_index_page(self):
         html = urllib.request.urlopen(self.base + "/").read().decode()

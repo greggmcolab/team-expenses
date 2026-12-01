@@ -9,7 +9,7 @@ You need Python 3.10 or later, Claude Code, and the GitHub CLI signed in (`gh au
 1. Make your own copy of this repository. Private is fine. Replace `my-team-expenses` with any name:
 
    ```bash
-   gh repo create my-team-expenses --template OWNER/team-expenses --private --clone
+   gh repo create my-team-expenses --template greggmcolab/team-expenses --private --clone
    cd my-team-expenses
    ```
 

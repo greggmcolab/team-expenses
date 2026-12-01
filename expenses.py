@@ -7,6 +7,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 CATEGORIES = ("travel", "food", "software", "hardware", "other")
+MAX_AMOUNT = Decimal("1000000")
 
 
 @dataclass
@@ -20,13 +21,15 @@ class Expense:
 
 
 def parse_amount(value) -> int:
-    """Turn "12.50" or 12.5 into 1250 cents. Rejects zero, negatives and more than 2 decimals."""
+    """Turn "12.50" or 12.5 into 1250 cents. Rejects zero, negatives, huge amounts and more than 2 decimals."""
     try:
         amount = Decimal(str(value).strip())
     except InvalidOperation:
         raise ValueError(f"amount is not a number: {value!r}")
     if not amount.is_finite() or amount <= 0:
         raise ValueError("amount must be more than 0")
+    if amount > MAX_AMOUNT:
+        raise ValueError(f"amount must be at most {MAX_AMOUNT}")
     if amount.as_tuple().exponent < -2:
         raise ValueError("amount has more than 2 decimals")
     return int(amount * 100)
