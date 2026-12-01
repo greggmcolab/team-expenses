@@ -15,7 +15,7 @@ You need Python 3.10 or later, Claude Code, and the GitHub CLI signed in (`gh au
 
    Or click **Use this template** at the top of this page, then clone your copy.
 
-2. Add the four sample issues to your copy:
+2. Add the three sample issues to your copy:
 
    ```bash
    bash scripts/create-sample-issues.sh
@@ -23,7 +23,7 @@ You need Python 3.10 or later, Claude Code, and the GitHub CLI signed in (`gh au
 
 3. Follow the workshop guide from Part 2: install the factory, label an issue `factory`, run `/factory run`.
 
-The sample issues are three small features and one oversized request, so you can see the factory build, review and merge, and see intake cut down or reject an issue.
+The sample issues are two small features and one oversized request, so you can see the factory build, review and merge, and see intake cut down or reject an issue.
 
 ## Run it
 
